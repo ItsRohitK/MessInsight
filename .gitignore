@@ -18,4 +18,6 @@ logs/
 *.log
 
 .DS_Store
-Thumbs.db
+Thumbs.dbnode_modules/
+.env
+FolderStructure.txt
