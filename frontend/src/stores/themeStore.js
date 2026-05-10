@@ -1,0 +1,14 @@
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+export const useThemeStore = create(
+  persist(
+    (set, get) => ({
+      theme: 'light',
+      toggle: () =>
+        set({ theme: get().theme === 'dark' ? 'light' : 'dark' }),
+      setTheme: (theme) => set({ theme }),
+    }),
+    { name: 'messinsight-theme' }
+  )
+)
