@@ -1,7 +1,12 @@
 import { api } from './client'
 
 export function register(body) {
-  return api.post('/api/auth/register', body)
+  return api.post('/api/auth/register', body,{
+      headers: {
+        "Content-Type":
+          "multipart/form-data",
+      },
+    })
 }
 
 export function login(body) {
@@ -18,4 +23,13 @@ export function getMyDetails() {
 
 export function changePassword(body) {
   return api.post('/api/auth/changePassword', body)
+}
+
+export function updateProfileImage(body){
+  return api.patch('/api/auth/updateProfileImage',body, {
+      headers: {
+        "Content-Type":
+          "multipart/form-data",
+      },
+    })
 }

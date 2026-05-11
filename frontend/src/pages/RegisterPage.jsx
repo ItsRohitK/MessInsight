@@ -12,24 +12,51 @@ export function RegisterPage() {
   const navigate = useNavigate()
   const register = useAuthStore((s) => s.register)
   const [loading, setLoading] = useState(false)
+  const [image, setImage] = useState(null);
+const [imagePreview, setImagePreview] = useState("");
   const [form, setForm] = useState({
     name: '',
     roll: '',
     email: '',
     password: '',
   })
+const handleImage = (e) => {
 
+  const file = e.target.files[0];
+
+  if (!file) return;
+
+  setImage(file);
+
+  setImagePreview(
+    URL.createObjectURL(file)
+  );
+};
+const removeImage = () => {
+
+    setImage(null);
+
+    setImagePreview("");
+  };
   async function onSubmit(e) {
     e.preventDefault()
     setLoading(true)
     try {
-      await register({
-        name: form.name.trim(),
-        roll: form.roll.trim(),
-        email: form.email.trim().toLowerCase(),
-        password: form.password,
-        role: 'student',
-      })
+      const formData = new FormData();
+      formData.append("name", form.name.trim());
+formData.append("roll", form.roll.trim());
+formData.append(
+  "email",
+  form.email.trim().toLowerCase()
+);
+formData.append("password", form.password);
+formData.append("role", "student");
+
+if (image) {
+  formData.append("profileImage", image);
+}
+
+await register(formData);
       toast.success('Account created')
       navigate(ROUTES.app, { replace: true })
     } catch (err) {
@@ -77,6 +104,85 @@ export function RegisterPage() {
           onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
           required
         />
+        <div className="flex flex-col items-center gap-3">
+
+  {/* Preview */}
+
+  {
+    imagePreview ? (
+
+      <img
+        src={imagePreview}
+        alt="Profile Preview"
+        className="
+          h-24 w-24
+          rounded-full
+          object-cover
+          border-4 border-white
+          shadow-lg
+        "
+      />
+
+    ) : (
+
+      <div
+        className="
+          flex h-24 w-24
+          items-center justify-center
+          rounded-full
+          bg-slate-200
+          text-3xl
+          text-slate-500
+          dark:bg-slate-700
+        "
+      >
+        👤
+      </div>
+
+    )
+  }
+
+  {/* Upload Button */}
+
+  <label
+    className="
+      cursor-pointer rounded-xl
+      bg-brand-600 px-4 py-2
+      text-sm font-medium text-white
+      transition hover:bg-brand-700
+    "
+  >
+    Choose Image
+
+    <input
+      type="file"
+      accept="image/*"
+      onChange={handleImage}
+      className="hidden"
+    />
+  </label>
+
+  {/* Remove Button */}
+
+  {
+    imagePreview && (
+
+      <button
+        type="button"
+        onClick={removeImage}
+        className="
+          text-sm font-medium
+          text-red-500
+          hover:text-red-600
+        "
+      >
+        Remove Image
+      </button>
+
+    )
+  }
+
+</div>
         <p className="text-xs text-slate-500 dark:text-slate-400">{PASSWORD_HINT}</p>
         <Button type="submit" className="w-full" disabled={loading}>
           {loading ? 'Creating…' : 'Create account'}

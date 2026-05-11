@@ -18,6 +18,7 @@ const studentLinks = [
   { to: ROUTES.profile, label: 'Profile' },
 ]
 
+
 const linkClass = ({ isActive }) =>
   cn(
     'rounded-xl px-3 py-2 text-sm font-medium transition',
@@ -29,7 +30,7 @@ const linkClass = ({ isActive }) =>
 export function MainLayout() {
   const user = useAuthStore((s) => s.user)
   const logout = useAuthStore((s) => s.logout)
-
+  
   async function handleLogout() {
     await toast.promise(logout(), {
       loading: 'Signing out…',
@@ -43,9 +44,61 @@ export function MainLayout() {
       <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6 lg:px-8">
         <aside className="sticky top-6 hidden h-[calc(100vh-3rem)] w-64 shrink-0 flex-col rounded-2xl border border-surface-200 bg-white/90 p-4 shadow-sm dark:border-surface-800 dark:bg-surface-900/90 lg:flex">
           <div className="mb-6 px-2">
-            <p className="font-display text-lg font-semibold text-slate-900 dark:text-white">
-              MessInsight
-            </p>
+            <div className="flex items-center justify-between gap-3">
+
+              <p
+                className="
+      truncate
+      font-display
+      text-base font-semibold
+      text-slate-900
+      dark:text-white
+      sm:text-lg
+    "
+              >
+                MessInsight
+              </p>
+              <NavLink to={studentLinks[7].to} end={studentLinks[7].end}>
+                {
+                  user && (
+                    user.profileImage ? (
+
+                      <img
+                        src={user.profileImage}
+                        alt="Profile"
+                        className="
+            h-8 w-8
+            flex-shrink-0
+            rounded-full
+            object-cover
+            border-2 border-white
+            sm:h-10 sm:w-10
+          "
+                      />
+
+                    ) : (
+
+                      <div
+                        className="
+            flex h-8 w-8
+            flex-shrink-0
+            items-center
+            justify-center
+            rounded-full
+            bg-brand-600
+            text-sm font-semibold
+            text-white
+            sm:h-10 sm:w-10
+          "
+                      >
+                        {user.name[0]}
+                      </div>
+
+                    )
+                  )
+                }
+              </NavLink>
+            </div>
             <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
               {user?.name}
             </p>
@@ -78,6 +131,46 @@ export function MainLayout() {
               <p className="text-xs text-slate-500">{user?.name}</p>
             </div>
             <div className="flex items-center gap-2">
+              <NavLink to={studentLinks[7].to} end={studentLinks[7].end}>
+                {
+                  user && (
+                    user.profileImage ? (
+
+                      <img
+                        src={user.profileImage}
+                        alt="Profile"
+                        className="
+            h-8 w-8
+            flex-shrink-0
+            rounded-full
+            object-cover
+            border-2 border-white
+            sm:h-8 sm:w-8
+          "
+                      />
+
+                    ) : (
+
+                      <div
+                        className="
+            flex h-8 w-8
+            flex-shrink-0
+            items-center
+            justify-center
+            rounded-full
+            bg-brand-600
+            text-sm font-semibold
+            text-white
+            sm:h-8 sm:w-8
+          "
+                      >
+                        {user.name[0]}
+                      </div>
+
+                    )
+                  )
+                }
+              </NavLink>
               <ThemeToggle />
               <Button variant="outline" size="sm" type="button" onClick={handleLogout}>
                 Log out

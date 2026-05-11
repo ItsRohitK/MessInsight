@@ -17,6 +17,38 @@ export function ProfilePage() {
     currentPassword: '',
     newPassword: '',
   })
+ const [image, setImage] = useState(user?.profileImage||"")
+  const handleUpdateImage = async (e) => {
+
+  const file = e.target.files[0];
+
+  if (!file) return;
+
+  const formData = new FormData();
+
+  formData.append(
+    "profileImage",
+    file
+  );
+
+  try {
+
+    const { data } =
+      await authApi.updateProfileImage(
+        formData
+      );
+setImage(data.user.profileImage)
+    toast.success(
+      "Profile image updated"
+    );
+
+  } catch(err){
+    console.log(err)
+    toast.error(
+      "Update failed"
+    );
+  }
+};
   const [busy, setBusy] = useState(false)
 
   async function onChangePassword(e) {
@@ -38,9 +70,74 @@ export function ProfilePage() {
     <PageTransition>
       <div className="mx-auto max-w-2xl space-y-6">
         <div>
-          <h1 className="font-display text-3xl font-bold text-slate-900 dark:text-white">
-            Profile
-          </h1>
+         <div className="flex items-center justify-between gap-4">
+
+  <h1 className="font-display text-3xl font-bold text-slate-900 dark:text-white">
+    Profile
+  </h1>
+
+  <div className="relative w-fit">
+
+    <div>{
+  image ? (
+
+    <img
+      src={image}
+      alt="Profile"
+      className="
+        h-15 w-15
+        rounded-full
+        object-cover
+        sm:h-15 sm:w-15
+      "
+    />
+
+  ) : (
+
+    <div
+      className="
+        flex h-15 w-15
+        flex-shrink-0
+        items-center
+        justify-center
+        rounded-full
+        bg-brand-900
+        text-sm font-semibold
+        text-white
+        sm:h-15 sm:w-15
+      "
+    >
+      {user.name[0]}
+    </div>
+
+  )
+}
+</div>
+    <label
+      className="
+        absolute bottom-0 right-0
+        flex cursor-pointer
+        items-center justify-center
+        rounded-full
+        bg-brand-600
+        p-1 text-white
+        shadow-md
+        transition hover:bg-brand-700
+      "
+    >
+      ✏️
+
+      <input
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handleUpdateImage}
+      />
+    </label>
+
+  </div>
+
+</div>
           <p className="mt-2 text-slate-600 dark:text-slate-400">
             Account details from{' '}
             <code className="rounded bg-surface-100 px-1 dark:bg-surface-800">/api/auth/details</code>

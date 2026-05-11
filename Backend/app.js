@@ -27,6 +27,7 @@ cron.schedule('0 0 1 * *', async () => {
 
         await messModel.updateMany({}, {
             $set: {
+                filledSeats:0,
                 totalReviews: 0,
                 averageRating: 0,
                 bayesianScore: 0,

@@ -171,9 +171,14 @@ Cons: ${topCons.join(", ")}
                     const summary = response.choices?.[0]?.message?.content;
 
                     if (summary) {
-                        mess.monthlySummary = summary.trim();
-                        await mess.save();
-                    }
+
+    await messModel.findByIdAndUpdate(
+        mess._id,
+        {
+            monthlySummary: summary.trim()
+        }
+    );
+}
 
                 } catch (err) {
                     console.error(
@@ -265,6 +270,12 @@ for (const reg of registrations) {
   for (const messId of reg.preferences) {
 
     const mess = await messModel.findById(messId);
+
+    const existing = await selectionModel.findOne({ user: reg.user });
+        if (existing) {
+          break;
+        }
+        if(!mess)continue;
 
     if (mess.filledSeats < mess.totalSeats) {
       mess.filledSeats += 1;

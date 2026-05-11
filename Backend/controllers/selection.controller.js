@@ -5,7 +5,7 @@ async function registerForMess(req, res) {
   try {
     const userId = req.user.id;
     const { preferences } = req.body;
-
+    // console.log(preferences);
     // Current date
     const currentDate = new Date();
 

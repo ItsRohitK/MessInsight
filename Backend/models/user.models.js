@@ -29,7 +29,11 @@ const userSchema=new mongoose.Schema({
         type:String,
         enum:['student','admin'],
         default:'student'
-    }
+    },
+    profileImage: {
+   type: String,
+   default: ""
+}
 })
 
 const userModel=mongoose.model("user",userSchema)

@@ -2,6 +2,9 @@ const jwt = require('jsonwebtoken')
 const userModel = require("../models/user.models")
 const bcrypt=require('bcrypt')
 require("dotenv").config()
+const cloudinary = require("../config/cloudinary");
+const uploadToCloudinary =
+  require("../config/cloudinaryUploader");
 
 function isStrongPassword(password) {
   const regex =
@@ -36,12 +39,27 @@ async function registerUser(req, res){
 
     const hash=await bcrypt.hash(password,10)
     try{
+         let imageUrl = "";
+
+      if (req.file) {
+
+         const uploadedImage =
+        await uploadToCloudinary(
+          req.file.buffer
+        );
+
+      imageUrl =
+        uploadedImage.secure_url;
+
+      }
+
         const user = await userModel.create({
         name,
         roll,
         email,
         password:hash,
-        role
+        role,
+        profileImage: imageUrl
     })
 
     const token = jwt.sign({
@@ -208,4 +226,43 @@ async function changePassword(req, res) {
   }
 }
 
-module.exports={registerUser,loginUser,logout,getAllUsers,getMyDetails,changePassword}
+async function updateProfileImage(req, res) {
+
+  try {
+
+    const userId = req.user.id;
+
+    if (!req.file) {
+      return res.status(400).json({
+        message: "Image is required"
+      });
+    }
+
+    const uploadedImage =
+      await uploadToCloudinary(
+        req.file.buffer
+      );
+
+    const updatedUser =
+      await userModel.findByIdAndUpdate(
+        userId,
+        {
+          profileImage:
+            uploadedImage.secure_url
+        },
+        { new: true }
+      );
+
+    return res.status(200).json({
+      message: "Profile updated",
+      user: updatedUser
+    });
+
+  } catch(err){
+
+    return res.status(500).json({
+      message: err.message
+    });
+  }
+}
+module.exports={registerUser,loginUser,logout,getAllUsers,getMyDetails,changePassword,updateProfileImage}
